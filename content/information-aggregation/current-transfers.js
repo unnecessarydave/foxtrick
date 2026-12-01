@@ -201,11 +201,14 @@ Foxtrick.modules.CurrentTransfers = {
 
 		var id = xml.num('PlayerID');
 		var result;
+		var euroAmount;
 
 		try {
 			let { rate, symbol } = opts.curr;
 			let price = xml.money('AskingPrice', rate);
 			result = Foxtrick.formatNumber(price, '\u00a0') + ' ' + symbol;
+			// CHPP money is in SEK; preserve the euro value before display rounding.
+			euroAmount = xml.num('AskingPrice') / 10;
 		}
 		catch (e) {
 			// no AskingPrice => stale CHPP
@@ -237,7 +240,12 @@ Foxtrick.modules.CurrentTransfers = {
 
 			Foxtrick.makeFeaturedElement(resultSpan, module);
 			Foxtrick.addClass(resultSpan, 'ft-transfers-price');
-			resultSpan.textContent = OPENING_PRICE + ': ' + result;
+			resultSpan.textContent = OPENING_PRICE + ': ';
+			let amountSpan = doc.createElement('span');
+			amountSpan.textContent = result;
+			if (Number.isFinite(euroAmount))
+				amountSpan.dataset.ftEuroAmount = String(euroAmount);
+			resultSpan.appendChild(amountSpan);
 
 			resultSpan.remove();
 			for (let tN of Foxtrick.getTextNodes(bidCell)) {

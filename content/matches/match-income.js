@@ -214,6 +214,7 @@ Foxtrick.modules.MatchIncome = {
 			let td2b = doc.createElement('td');
 			td2b.className = 'nowrap';
 			td2b.textContent = Foxtrick.formatNumber(s, ' ') + ' ' + curr.symbol;
+			td2b.dataset.ftEuroAmount = String(sum);
 
 			// expand income row
 			td2b.colSpan = 2;

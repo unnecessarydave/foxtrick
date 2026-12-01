@@ -73,7 +73,11 @@ Foxtrick.modules.CurrencyConverter = {
 			var nodes = candidates.filter(c => !c.querySelector(types));
 
 			// filter out nodes without currency symbols
-			nodes = nodes.filter(n => RE.test(n.textContent));
+			nodes = nodes.filter(n => {
+				RE.lastIndex = 0;
+				return RE.test(n.textContent);
+			});
+			RE.lastIndex = 0;
 
 			/** @param {Node} node */
 			var parseLeaf = function(node) {
@@ -96,7 +100,20 @@ Foxtrick.modules.CurrencyConverter = {
 					let [full, digits] = matched;
 					let amStr = digits.replace(/[^\d.-]/g, '');
 					let oldAmount = parseFloat(amStr);
+					let begin = RE.lastIndex - full.length;
+					let end = RE.lastIndex;
+					sole = parent.childNodes.length === 1 &&
+						node.textContent.slice(0, begin).trim() === '' &&
+						node.textContent.slice(end).trim() === '';
+
 					let amountProjected = oldAmount * oldRate / rate;
+					let euroAmount = sole ? parent.getAttribute('data-ft-euro-amount') : null;
+					if (euroAmount !== null) {
+						if (euroAmount.trim() && Number.isFinite(Number(euroAmount)))
+							amountProjected = Number(euroAmount) / rate;
+						else
+							Foxtrick.log('WARNING: invalid CurrencyConverter euro amount:', euroAmount);
+					}
 
 					// show 1 decimal for quite low values
 					let newAmount;
@@ -104,12 +121,6 @@ Foxtrick.modules.CurrencyConverter = {
 						newAmount = Math.floor(amountProjected).toString();
 					else
 						newAmount = amountProjected.toFixed(1);
-
-					let begin = RE.lastIndex - full.length;
-					let end = RE.lastIndex;
-					sole = parent.childNodes.length === 1 &&
-						node.textContent.slice(0, begin).trim() === '' &&
-						node.textContent.slice(end).trim() === '';
 
 					pairs.push([end, formatMoney(newAmount)]);
 				}
@@ -120,7 +131,7 @@ Foxtrick.modules.CurrencyConverter = {
 				// now we insert the money denoted in new currency
 				if (sole) {
 					let [pair] = pairs;
-					let [_, conv] = pair; // lgtm[js/unused-local-variable]
+					let [, conv] = pair;
 					let span = Foxtrick.createFeaturedElement(doc, module, 'span');
 					span.textContent = conv;
 					parent.appendChild(span);
