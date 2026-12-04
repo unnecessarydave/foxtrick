@@ -7,7 +7,6 @@ from Hattrick.CHPP import Client
 import sys
 import os
 import json
-import codecs
 
 import xml.etree.ElementTree as ET
 if sys.version > '3':
@@ -38,7 +37,7 @@ chpp.setAccessToken((ACCESS_TOKEN_KEY, ACCESS_TOKEN_SECRET))
 session = chpp.getSession()
 
 # parse existing staff
-with codecs.open(FT_JSON, mode='rb', encoding='utf-8') as ft_json:
+with open(FT_JSON, mode='r', encoding='utf-8') as ft_json:
     ft = json.load(ft_json)
 
 # update manager names from CHPP
@@ -68,5 +67,5 @@ for person in staff:
 staff.sort(key=lambda person: person['id'])
 ft['list'] = staff
 
-with codecs.open(FT_JSON, mode='wb', encoding='utf-8') as out:
+with open(FT_JSON, mode='w', encoding='utf-8', newline='\n') as out:
     out.write(XMLParser.python_to_json(ft))
